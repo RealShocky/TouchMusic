@@ -1,3 +1,16 @@
+# TouchMusic 0.5.0.dev4 (unreleased)
+
+- Plugin Center now distinguishes Download, Install, Scan and Load. Reviewed archives install VST3 bundles into a managed app folder, then refresh discovery. No external installer is executed and native plugins are not automatically loaded.
+- Safe extraction validates pinned hashes, paths, duplicate/symlink entries, file/size budgets and selects Windows x64 payloads. Existing installed bundles are never overwritten in place.
+- Verified archive cache avoids repeated downloads; explicit offline launches refuse network operations while retaining cached installation.
+- Added rotating UTF-8 event logs, Python/thread/Qt exception evidence, native crash traces, worker stderr/exit diagnostics and startup detection of an unexpectedly ended session. Forced launcher termination may leave no final traceback.
+- Tools > Logs and crash reports shows logs and exports a bounded local support ZIP without audio, models or settings. Nothing uploads automatically.
+- 147 automated regressions pass. All four real reviewed archives extracted/discovered locally (five bundles); this is not hardware/FL Studio validation. Prior v0.4 behavior and dev3 scene-label migrations are retained.
+
+Stable public downloads remain v0.4.0. This remains a development snapshot; the full v0.5.0 roadmap and externally delegated FL Studio tests still apply.
+
+---
+
 # TouchMusic 0.5.0.dev3 (unreleased)
 
 - Fixed repeatedly misdecoded punctuation in voice/loop labels, menus, status text and chord hints. Existing scene mappings/macros/scores migrate to readable labels; Unicode voice and scene names are preserved.

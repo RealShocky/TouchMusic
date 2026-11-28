@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import os
 import tempfile
+import logging
 from urllib.parse import urlparse
 from urllib.request import urlopen
 
@@ -47,10 +48,22 @@ DOWNLOADS = {'TDR Nova': {
         'redirect_hosts': ['release-assets.githubusercontent.com']}}
 
 
-def download_plugin(name, directory, opener=urlopen):
+def download_plugin(name, directory, opener=urlopen, *, allow_network=True):
     asset = DOWNLOADS[name]
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
+    target = root / asset['filename']
+    logger = logging.getLogger(__name__)
+    if target.is_file() and target.stat().st_size <= 256*1024*1024:
+        with target.open('rb') as cached:
+            valid = hashlib.file_digest(cached, 'sha256').hexdigest() == asset['sha256']
+        if valid:
+            logger.info('plugin_download_cache_verified', extra={'details': {'plugin': name, 'plugin_version': asset['version']}})
+            return target
+        logger.warning('plugin_download_cache_checksum_failed', extra={'details': {'plugin': name}})
+    if not allow_network:
+        raise RuntimeError('Offline launch: no verified archive is cached for this plugin. Start TouchMusic from your desktop shortcut for online downloads.')
+    logger.info('plugin_download_network_started', extra={'details': {'plugin': name, 'plugin_version': asset['version']}})
     descriptor, temporary = tempfile.mkstemp(prefix='download-', suffix='.part', dir=root)
     digest, count = hashlib.sha256(), 0
     try:
@@ -70,8 +83,8 @@ def download_plugin(name, directory, opener=urlopen):
                 output.write(block)
         if digest.hexdigest() != asset['sha256']:
             raise ValueError('Archive checksum changed. Publisher review is required.')
-        target = root / asset['filename']
         os.replace(temporary, target)
+        logger.info('plugin_download_verified', extra={'details': {'plugin': name, 'bytes': count}})
         return target
     finally:
         Path(temporary).unlink(missing_ok=True)

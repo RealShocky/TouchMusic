@@ -33,6 +33,15 @@ def decode_audio(value):
 
 
 def serve():
+    # Keep fatal native traces outside the bounded RPC framing channel.
+    crash_log = None
+    if os.environ.get('TOUCHMUSIC_LOG_DIR'):
+        import faulthandler
+        from pathlib import Path
+        directory = Path(os.environ['TOUCHMUSIC_LOG_DIR'])
+        directory.mkdir(parents=True, exist_ok=True)
+        crash_log = (directory/f'worker-{os.getpid()}-crash.log').open('ab', buffering=0)
+        faulthandler.enable(file=crash_log, all_threads=True)
     # Keep the RPC pipe separate from C/C++ stdout logging before importing plugins.
     protocol = os.fdopen(os.dup(sys.stdout.fileno()), 'w', encoding='utf-8', buffering=1)
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())

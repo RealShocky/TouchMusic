@@ -1,6 +1,6 @@
 # TouchMusic
 
-> Development checkout: **0.5.0.dev3**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
+> Development checkout: **0.5.0.dev4**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
 
 
 ![Windows](https://img.shields.io/badge/platform-Windows_10%2F11-0078D4)
@@ -375,3 +375,15 @@ Native preset capture/portable restore, responsive effect and instrument loading
 An accelerated one-hour software DSP run passed in about two minutes; it is not a hardware soak. Paired actual RTX 5060 inference benchmarks and native GPU audio return are recorded in [Benchmarks](docs/BENCHMARKS.md). The streaming return recorded 122 converter underruns, which remain a measured production limitation. v0.5.0 is still under development. See the roadmap for full delay compensation, stereo asset migration, usability and hardware release gates.
 
 Voice and loop status labels use plain separators. Earlier scene action labels are migrated when settings, presets, skits and Motion Score JSON are loaded. Voice names, reference audio and user text keep their original Unicode.
+
+## Plugin installation and local logs (0.5.0.dev4)
+
+In Plugin Center select a reviewed plugin, click **Download reviewed archive**, then **Install reviewed VST3**. Download saves a checksum-verified ZIP; it does not install it. Install extracts only VST3 bundles into TouchMusic's managed `data/plugins` folder and refreshes Installed effects. Select an effect, enter its exact version, **Scan selected**, then **Load into FX rack**. Use the Instruments workspace for synths. Nothing loads native code automatically during download/install/discovery.
+
+Reviewed Windows archives currently cover TDR Nova 2.2.3, SnapTune 2.4.0, LyraTune 0.6.7 and Surge XT 1.3.4. Other catalog entries require their publisher's installer, followed by Discover. The managed installer verifies the archive again, rejects unsafe paths/symlinks/duplicates, selects x64 over Win32 payloads, limits extraction and never overwrites a loaded bundle or runs publisher installers. Verified cached downloads can be reused without contacting the network.
+
+**Tools > Logs and crash reports** displays the current UTF-8 event log and exports a local support ZIP. Logs include timestamps/version/PID/thread, plugin download/install errors, unhandled Python/thread exceptions, Qt messages and native-worker failures. Application/native crash traces and unexpected-session detection help diagnose abnormal exits. OS forced termination can prevent a final traceback; an unclean startup marker is evidence of unexpected exit, not proof of its cause.
+
+Logs are in `data/logs` for a source/setup installation, or `%LOCALAPPDATA%/TouchMusic/logs` for a wheel install. `TOUCHMUSIC_DATA_DIR` overrides the data folder. The main log rotates at 2 MiB with three backups. Support ZIPs include bounded log tails and runtime counters, not settings, voice audio or models; nothing is uploaded automatically. The old `data/touchmusic.log` is retained as legacy history.
+
+`touchmusic --offline` disables network downloads/publisher opening for that launch while allowing verified cached archives and installation. This is useful in restricted launch environments. A normal desktop shortcut retains online download behavior. A network-policy termination of the launcher can be outside Python exception handling; this is distinct from an ordinary caught HTTP or permission error.

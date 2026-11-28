@@ -1,5 +1,6 @@
 """Native desktop controls for TouchMusic."""
 import json
+import logging
 import time
 from datetime import datetime
 from pathlib import Path
@@ -506,6 +507,7 @@ class MainWindow(QMainWindow):
         tools.addAction('Voice comparison lab', self.open_comparison)
         tools.addAction('VST3 effect rack', self.open_plugins)
         tools.addAction('Plugin Center', lambda: self.workspaces.open('Plugin Center'))
+        tools.addAction('Logs and crash reports', self.open_logs)
         tools.addAction('DAW audio return', lambda: self.workspaces.open('DAW audio'))
         tools.addAction('Instruments', lambda: self.workspaces.open('Instruments'))
         tools.addAction('Motion Score', lambda: self.workspaces.open('Motion Score'))
@@ -527,8 +529,17 @@ class MainWindow(QMainWindow):
         return button
 
     def error(self, exc):
+        logging.getLogger(__name__).error('ui_operation_error', exc_info=(type(exc), exc, exc.__traceback__))
         self.notice.setText(str(exc))
         QMessageBox.warning(self, 'TouchMusic', str(exc))
+
+    def open_logs(self):
+        from .log_dialog import LogDialog
+        if not hasattr(self, 'log_dialog'):
+            self.log_dialog = LogDialog(self, DATA/'logs')
+        self.log_dialog.refresh()
+        self.log_dialog.show()
+        self.log_dialog.raise_()
 
     def parameter(self, key, value, label):
         self.value_labels[key] = label

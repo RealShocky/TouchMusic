@@ -10,15 +10,16 @@ def main():
     parser.add_argument('--load-engine', action='store_true', help='load the singing engine when the window opens')
     parser.add_argument('--setup-ai', action='store_true', help='install the optional singing engine and pinned upstream source')
     parser.add_argument('--cpu', action='store_true', help='use CPU wheels for --setup-ai')
+    parser.add_argument('--offline', action='store_true', help='use verified cached plugin archives without network downloads')
     args = parser.parse_args()
     if args.setup_ai:
         from .setup_runtime import setup_ai
         setup_ai(cpu=args.cpu)
         return
     from .library import DATA
-    log = open(DATA / 'touchmusic.log', 'a', encoding='utf-8', buffering=1)
-    sys.stdout = log
-    sys.stderr = log
+    import os
+    if args.offline:
+        os.environ['TOUCHMUSIC_OFFLINE'] = '1'
     from PySide6.QtWidgets import QApplication
     from PySide6.QtCore import QTimer
     app = QApplication(sys.argv)
@@ -28,20 +29,33 @@ def main():
     if not instance.acquire():
         return
     app.aboutToQuit.connect(instance.close)
+    from .logging_setup import SessionLog
+    from PySide6.QtCore import qInstallMessageHandler
+    logs = SessionLog(DATA)
+    previous_qt_handler = qInstallMessageHandler(logs.qt_message)
+    clean = False
     try:
         from .ui import MainWindow
         window = MainWindow()
+        instance.set_window(window)
+        window.show()
+        if logs.previous_unclean:
+            window.notice.setText('The previous session ended unexpectedly. Open Tools > Logs and crash reports for details.')
+        logs.logger.info('window_initialized', extra={'details': {'offline': args.offline}})
+        if args.load_engine:
+            QTimer.singleShot(0, window.load_model)
+        code = app.exec()
+        clean = code == 0
     except Exception:
-        traceback.print_exc()
+        logs.logger.exception('application_failure')
         from PySide6.QtWidgets import QMessageBox
-        QMessageBox.critical(None, 'TouchMusic could not start', f'See {DATA / "touchmusic.log"} for details.')
+        QMessageBox.critical(None, 'TouchMusic could not start', f'See {logs.path} for details.')
         raise
-    instance.set_window(window)
-    window.show()
-    print('TouchMusic window initialized', flush=True)
-    if args.load_engine:
-        QTimer.singleShot(0, window.load_model)
-    sys.exit(app.exec())
+    finally:
+        qInstallMessageHandler(previous_qt_handler)
+        logs.close(clean=clean)
+        instance.close()
+    sys.exit(code)
 
 
 if __name__ == '__main__':

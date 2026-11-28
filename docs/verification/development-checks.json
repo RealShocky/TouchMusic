@@ -1,7 +1,7 @@
 {
-  "snapshot": "0.5.0.dev3",
+  "snapshot": "0.5.0.dev4",
   "python_tests": {
-    "passed": 139,
+    "passed": 147,
     "failed": 0,
     "scope": "Automated behavior, injected device failures and offscreen Qt"
   },
@@ -17,7 +17,7 @@
     "wheel_metadata": "Passed",
     "sdist_metadata": "Passed",
     "separate_target_install": "Passed",
-    "installed_offscreen_gui": "Passed",
+    "installed_offscreen_gui": "Passed actual dev4 entry point with offline mode, structured logging and clean shutdown",
     "installed_plugin_child": "Passed",
     "setup_allowlist": "Passed",
     "development_stable_publication_gate": "Blocked as intended"
@@ -53,9 +53,17 @@
     "result": "Native rebuild passed; focus handoff test failed on working Windows named pipes. Replaced transient socket signaling with persistent bounded marker and added sender-exit regression."
   },
   "last_clean_runner_check": {
-    "commit": "a797b43107a93d11d3946ecf663f218b3beb58ca",
-    "run": "https://github.com/RealShocky/TouchMusic/actions/runs/46154688884",
-    "result": "136 tests, reviewed native plugin probes, native rebuild/hosting and package build passed; stable/PyPI publication skipped as intended. Subsequent UI label fix adds three local regressions; new CI follows."
+    "commit": "f0a98d8fa58148f2244a6c40cd40475fe47cbf06",
+    "run": "https://github.com/RealShocky/TouchMusic/actions/runs/46155126465",
+    "result": "Previous dev3 clean-runner checks, native rebuild/host and packaging passed. Dev4 local regressions/build pass; dev4 CI follows publication."
   },
-  "ui_labels": "Plain punctuation restored; Unicode user names retained; legacy scene mappings, macros and scores migrate and pass GUI regression."
+  "ui_labels": "Plain punctuation restored; Unicode user names retained; legacy scene mappings, macros and scores migrate and pass GUI regression.",
+  "logging": {
+    "rotation": "2 MiB plus three backups",
+    "exception_child_process": "Passed",
+    "unclean_session_marker": "Passed",
+    "local_support_export": "Passed without audio/models/settings",
+    "forced_os_termination_traceback": "Not guaranteed; startup marker only"
+  },
+  "managed_plugin_installation": "All four reviewed official archives passed local hash-checked extraction/discovery; five VST3 bundles, no native auto-load"
 }

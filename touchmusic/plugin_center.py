@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import threading
+import logging
+import os
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -9,6 +11,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushB
 from .plugin_catalog import CATALOG, DOWNLOADS, download_plugin
 from .plugin_scan import discover, standard_folders, scan_plugin, fingerprint, save_scan
 from .plugin_process import PluginProcess
+from .plugin_install import install_reviewed
 
 
 class PluginCenter(QDialog):
@@ -22,12 +25,15 @@ class PluginCenter(QDialog):
         self.result = None
         self.clients = []
         self.cancelled = False
+        self.offline = os.environ.get('TOUCHMUSIC_OFFLINE') == '1'
+        self.operation = ''
         layout = QVBoxLayout(self)
         hint = QLabel('Discovery reads paths only. Scan before loading an effect. A failed scan quarantines '
-                      'that entry until a successful rescan. Instruments are catalogued for future hosting.')
+                      'that entry until a successful rescan. Load instruments from the Instruments workspace.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
         tabs = QTabWidget()
+        self.tabs = tabs
         layout.addWidget(tabs)
         installed, catalog = QWidget(), QWidget()
         tabs.addTab(installed, 'Installed effects')
@@ -54,12 +60,16 @@ class PluginCenter(QDialog):
             self.catalog.addItem(item)
         pane.addWidget(self.catalog)
         for title, callback in [('Open official publisher', self.publisher),
-                                ('Download reviewed archive', self.download)]:
+                                ('Download reviewed archive', self.download),
+                                ('Install reviewed VST3', self.install)]:
             button = QPushButton(title)
             button.clicked.connect(callback)
             pane.addWidget(button)
-        pane.addWidget(QLabel('Reviewed archives: TDR Nova 2.2.3, SnapTune 2.4.0, LyraTune 0.6.7.\n'
-                             'Downloads are saved, never executed. No third-party binaries are bundled.'))
+        pane.addWidget(QLabel('Reviewed archives: TDR Nova 2.2.3, SnapTune 2.4.0, LyraTune 0.6.7, Surge XT 1.3.4.\n'
+                             'Download saves the ZIP. Install reviewed VST3 extracts supported bundles, then refreshes discovery.\n'
+                             'Publisher installers are never executed automatically. No third-party binaries are bundled.'))
+        if self.offline:
+            pane.addWidget(QLabel('Offline launch: verified cached archives are available. Online downloads require launching your desktop shortcut.'))
         self.report = QTextEdit()
         self.report.setReadOnly(True)
         layout.addWidget(self.report)
@@ -78,7 +88,7 @@ class PluginCenter(QDialog):
     def refresh(self):
         if self.task or self.cancelled:
             return
-        paths = [*standard_folders(), *self.owner.settings.get('plugin_folders', [])]
+        paths = [*standard_folders(), self.data/'plugins', *self.owner.settings.get('plugin_folders', [])]
         self.run(lambda: ('discovery', discover(paths)), 'Discovering installed VST3 paths...')
 
     def add_folder(self):
@@ -94,11 +104,14 @@ class PluginCenter(QDialog):
             self.status.setText('Wait for the current operation to finish.')
             return
         self.status.setText(message)
+        self.operation = message
+        logging.getLogger(__name__).info('plugin_center_operation_started', extra={'details': {'operation': message}})
         self.result = None
         def execute():
             try:
                 self.result = operation()
             except Exception as exc:
+                logging.getLogger(__name__).exception('plugin_center_operation_failed', extra={'details': {'operation': message}})
                 self.result = ('error', str(exc))
         self.task = threading.Thread(target=execute, daemon=True)
         self.task.start()
@@ -156,6 +169,9 @@ class PluginCenter(QDialog):
     def publisher(self):
         item = self.catalog.currentItem()
         if item:
+            if self.offline:
+                self.status.setText('Online publisher links are disabled in this offline launch. Use your desktop shortcut for online access.')
+                return
             QDesktopServices.openUrl(QUrl(item.data(Qt.UserRole)[1]))
 
     def download(self):
@@ -163,24 +179,47 @@ class PluginCenter(QDialog):
         if not item:
             return
         name = item.data(Qt.UserRole)[0]
+        logging.getLogger(__name__).info('plugin_download_clicked', extra={'details': {'plugin': name, 'offline': self.offline}})
         if name not in DOWNLOADS:
             self.status.setText('Use Open official publisher for this plugin. No reviewed archive is pinned yet.')
             return
-        self.run(lambda: ('download', str(download_plugin(name, self.data/'plugin-downloads'))),
+        self.run(lambda: ('download', str(download_plugin(name, self.data/'plugin-downloads', allow_network=not self.offline))),
                  'Downloading official archive and checking the pinned SHA-256...')
+
+    def install(self):
+        item = self.catalog.currentItem()
+        if not item or self.task:
+            return
+        name = item.data(Qt.UserRole)[0]
+        if name not in DOWNLOADS:
+            self.status.setText('This plugin requires its official publisher installer. Install it there, then click Discover.')
+            return
+        archive = self.data/'plugin-downloads'/DOWNLOADS[name]['filename']
+        if not archive.is_file():
+            self.status.setText('Click Download reviewed archive first, then Install reviewed VST3.')
+            return
+        def operation():
+            folder = install_reviewed(name, archive, self.data/'plugins')
+            return ('installed', discover([*standard_folders(), self.data/'plugins',
+                              *self.owner.settings.get('plugin_folders', [])]))
+        self.run(operation, 'Installing reviewed '+name+' VST3 bundles...')
 
     def poll(self):
         if not self.task or self.task.is_alive():
             return
         kind, value = self.result
         self.task = None
-        if kind == 'discovery':
+        logging.getLogger(__name__).info('plugin_center_operation_finished', extra={'details': {'operation': self.operation, 'result': kind}})
+        if kind in ('discovery', 'installed'):
             self.installed.clear()
             for path in value:
                 item = QListWidgetItem(Path(path).name+' | '+path)
                 item.setData(Qt.UserRole, path)
                 self.installed.addItem(item)
-            self.status.setText(f'{len(value)} VST3 paths discovered. Select one and scan.')
+            self.status.setText(f'{len(value)} VST3 paths discovered. Select one and scan before loading.'
+                               + (' Installation completed in TouchMusic\'s managed plugin folder.' if kind == 'installed' else ''))
+            if kind == 'installed':
+                self.tabs.setCurrentIndex(0)
         elif kind == 'scan':
             self.clients.clear()
             self.reports[value['path']] = value
@@ -192,7 +231,7 @@ class PluginCenter(QDialog):
                 except OSError as exc:
                     self.status.setText('Scan finished, but the report could not be saved: '+str(exc))
         elif kind == 'download':
-            self.status.setText('Verified archive saved. Extract/install manually, then Discover: '+value)
+            self.status.setText('Downloaded, not installed. Click Install reviewed VST3 to add its bundles: '+value)
         else:
             self.status.setText(value)
 

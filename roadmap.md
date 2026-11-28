@@ -12,7 +12,7 @@ Updated 2026-11-28. This is the single requirements and delivery tracker. It sup
 
 Priority P0 is stability and compatibility, P1 is production functionality, P2 is expansion. Windows x64 is the supported platform. Python portability does not establish macOS/Linux support.
 
-Current automated checkpoint: **139 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
+Current automated checkpoint: **147 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
 
 The published baseline is **v0.4.0**. **v0.5.0 is in development, not released or production certified.** The ten requested v0.5.0 capabilities below are the release scope. A partial implementation does not satisfy that release gate.
 
@@ -82,7 +82,7 @@ The published baseline is **v0.4.0**. **v0.5.0 is in development, not released o
 | P16 | P1 | Signed installers and downloadable package release | In Progress | Existing setup ZIP, wheel, sdist, hashes, GitHub release and PyPI trusted publishing retained. Add signing/provenance and clean-install verification. No v0.5.0 release before its gates. |
 | P17 | P1 | macOS/Linux | Planned | Camera/audio backends, singing runtime, native host, packaging and platform CI/hardware evidence. Catalog portability is not app support. |
 | P18 | P2 | Parallel effects chains and send/return buses | Planned | Depend on stereo buses and PDC; bounded mixing, headroom and state persistence. |
-| P19 | P2 | Plugin marketplace / guided installations | Planned | Extend curated catalog, official/version-pinned assets, license review, integrity/provenance, manual confirmation of external installers. Community catalogs are references, not trusted executable sources. |
+| P19 | P2 | Plugin marketplace / guided installations | Planned | Extend curated catalog, official/version-pinned assets, license review, integrity/provenance, manual confirmation of external installers. Community catalogs are references, not trusted executable sources. Four reviewed archives now install into an immutable managed folder with checksum/path/size checks and x64 selection; broader marketplace/installer support remains planned. |
 | P20 | P2 | AI-assisted vocal FX selection / stage crew assistant | Planned | Local constrained suggestions for clipping, routes and recipes; user explicitly applies changes. No unreviewed downloads or opaque automation. |
 | P21 | P2 | Gesture-controlled modular synthesizer | Planned | Build on V50-09 and validated Cardinal/Surge support; presets, modulation and panic behavior. |
 | P22 | P2 | Chord voicings, progressions and held-note performance | Planned | Explicit note lifetimes, voice leading and host/motion scheduling. |
@@ -145,3 +145,9 @@ Delegated to external testers at Mark's request. No end-to-end FL connection is 
 7. Save both configurations, restart both applications, and repeat a sustained performance.
 
 Design: [architecture](docs/ARCHITECTURE.md). Known limitations and remediation: [technical debt](docs/TECHNICAL_DEBT.md). Release history: [release notes](release-notes.md).
+
+## 0.5.0.dev4 stability increment
+
+- **Verified (automated)**: download cache integrity/offline refusal, safe managed VST3 extraction/discovery, dual-architecture selection, caught download failure retaining the GUI, legacy session regressions, rotating logs/support bundle boundaries and a real child-process unhandled-exception report. Real local archive extraction/discovery passed for all four reviewed plugins (five VST3 bundles). Installation verification is not new native DSP/hardware/DAW certification.
+- **Implemented**: persistent event/exception/Qt/native-worker logs, fatal native trace files, startup unclean-session detection and Tools log viewer/export. Trace availability on OS forced termination is inherently limited. Network access failures from the restricted launcher must not be mislabeled as confirmed application-native crashes.
+- **Planned**: signed/provenance-backed publisher installers, uninstall/update UX and global native-crash cache retention policy. Keep explicit review and do not automatically execute installers.

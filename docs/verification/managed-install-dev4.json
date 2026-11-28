@@ -1,0 +1,47 @@
+[
+  {
+    "plugin": "TDR Nova",
+    "version": "2.2.3",
+    "bundles": [
+      "TDR Nova.vst3"
+    ],
+    "archive_sha256": "9bb52d042bd95dd85456da66316347a00d865d9d3f6652333e1a2bc195cb8907",
+    "installation": "Passed hash-checked extraction and metadata discovery",
+    "native_loaded": false,
+    "network_used": false
+  },
+  {
+    "plugin": "SnapTune",
+    "version": "2.4.0",
+    "bundles": [
+      "SnapTune.vst3"
+    ],
+    "archive_sha256": "57cb962fa66476f64dabd03016b7617d6ae35707c081f3c8091661bbf59e3791",
+    "installation": "Passed hash-checked extraction and metadata discovery",
+    "native_loaded": false,
+    "network_used": false
+  },
+  {
+    "plugin": "LyraTune",
+    "version": "0.6.7",
+    "bundles": [
+      "Lyra Tune.vst3"
+    ],
+    "archive_sha256": "4688b5e4174ffc98c3ba61d37abbfcd2cf6c4cf4f0e6eeef4ea9caa344702750",
+    "installation": "Passed hash-checked extraction and metadata discovery",
+    "native_loaded": false,
+    "network_used": false
+  },
+  {
+    "plugin": "Surge XT",
+    "version": "1.3.4",
+    "bundles": [
+      "Surge XT Effects.vst3",
+      "Surge XT.vst3"
+    ],
+    "archive_sha256": "564e162c560af07ad4ed47fe1bfcd827cf97a575de30d06c48249aad2e7c35e6",
+    "installation": "Passed hash-checked extraction and metadata discovery",
+    "native_loaded": false,
+    "network_used": false
+  }
+]
