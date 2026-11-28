@@ -109,12 +109,15 @@ def serve():
                 result = {**encode_audio(audio), 'error': rack.error,
                           'compute_ms': (time.perf_counter() - started) * 1000}
             elif action == 'editor':
+                from .native_editor import EditorCloseEvent
+                from pathlib import Path
                 plugin = rack.slots[request['index']]['plugin']
-                plugin.show_editor(close_event=editor_close)
+                close_proxy = EditorCloseEvent(editor_close, 'TouchMusic | '+Path(rack.slots[request['index']]['path']).stem)
+                plugin.show_editor(close_event=close_proxy)
                 if hasattr(rack, 'prepare_state'):
                     rack.prepare_state()
                 refresh_parameters()
-                result = rack.settings()
+                result = {**rack.settings(), 'editor_window': close_proxy.placement}
             elif action == 'ping':
                 result = {'pid': os.getpid()}
             elif action == 'set_values':

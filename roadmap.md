@@ -12,7 +12,7 @@ Updated 2026-11-28. This is the single requirements and delivery tracker. It sup
 
 Priority P0 is stability and compatibility, P1 is production functionality, P2 is expansion. Windows x64 is the supported platform. Python portability does not establish macOS/Linux support.
 
-Current automated checkpoint: **151 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
+Current automated checkpoint: **165 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
 
 The published baseline is **v0.4.0**. **v0.5.0 is in development, not released or production certified.** The ten requested v0.5.0 capabilities below are the release scope. A partial implementation does not satisfy that release gate.
 
@@ -157,3 +157,12 @@ Design: [architecture](docs/ARCHITECTURE.md). Known limitations and remediation:
 - **Verified (automated + actual GPU)**: offline policy reaches optional model libraries before import; cached Seed-VC files require no online probe; offline missing files fail before a network fallback; normal online setup can download after a cache miss. Actual CUDA loading/conversion passed with zero guarded HTTP transport attempts. 151 regressions pass.
 - **Implemented**: offline progress/status labeling and cache-hit/download event logs. Normal desktop startup is online unless explicitly configured otherwise.
 - **Planned**: move the AI runtime into an owned process to contain native/CUDA failures independently of the GUI. This is separate from the already isolated third-party VST3 workers and the fixed network-policy problem.
+
+## 0.5.0.dev6 Plugin Center load feedback
+
+- **Verified (automated)**: visible active-audio/editor/busy blockers, background completion/error feedback and successful navigation into the FX rack. Actual LyraTune 0.6.7 loaded through this UI path with a matching scan. 165 regressions pass. Audio remains stopped during structural changes; user starts playback explicitly afterward.
+- **Implemented**: load-attempt/block/completion events in the local log. No automatic stopping of an active performance, native auto-load or hardware/DAW claim.
+
+- **Verified (automated)**: native LyraTune editor initial placement moved its off-screen caption into the monitor work area and event-close returned successfully. Manual mouse dragging remains pending; see the exact report.
+- **Implemented**: rack activity label explains live/stopped/editor/Dialogue/dry-monitor/bypass/mute states. Four loaded effects remain independent of editor visibility and gesture binding.
+- **Planned: independent native editor windows.** The current host allows one editor per rack. Extend the owned host with consistent state/lifecycle and multi-window open/close/recovery tests before claiming simultaneous editors; this does not limit the loaded effect chain to one slot.

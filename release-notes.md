@@ -1,3 +1,15 @@
+# TouchMusic 0.5.0.dev6 (unreleased)
+
+- Fixed Windows native editor title bars initially appearing above the screen. Placement now runs once in the owning GUI thread, with a TouchMusic/plugin title and monitor work-area bounds. Real LyraTune positioning/close checks pass; manual mouse dragging remains pending.
+- Added a rack activity label explaining live/stopped/editor/Dialogue/dry-monitor/bypass/mute states. Gestures are optional controls; native editors remain limited to one per rack.
+- Fixed Plugin Center Load into FX rack silently returning when audio, a native editor or a rack operation blocked the load. The reason now appears in Plugin Center and in the event log.
+- Background load progress/failures remain visible; successful loading opens the FX rack automatically. Existing explicit scan/binary identity checks and stopped-audio requirements are preserved.
+- 165 regressions pass, including five new UI load-path cases. Actual LyraTune 0.6.7 loaded through Plugin Center and opened the FX workspace. No physical audio or FL Studio test was performed.
+
+Stop audio before loading an effect, then restart audio to hear it. The singing model can remain loaded. Stable public downloads remain v0.4.0; v0.5.0 development release gates still apply.
+
+---
+
 # TouchMusic 0.5.0.dev5 (unreleased)
 
 - Fixed offline launch policy applying only to plugins while the singing engine still attempted Hugging Face connection checks. Both Hugging Face and Transformers now receive offline settings before model imports.

@@ -1,7 +1,7 @@
 {
-  "snapshot": "0.5.0.dev5",
+  "snapshot": "0.5.0.dev6",
   "python_tests": {
-    "passed": 151,
+    "passed": 165,
     "failed": 0,
     "scope": "Automated behavior, injected device failures and offscreen Qt"
   },
@@ -53,9 +53,9 @@
     "result": "Native rebuild passed; focus handoff test failed on working Windows named pipes. Replaced transient socket signaling with persistent bounded marker and added sender-exit regression."
   },
   "last_clean_runner_check": {
-    "commit": "9f46a9f5595a743499fc6ef267061bacbce19085",
-    "run": "https://github.com/RealShocky/TouchMusic/actions/runs/46165354346",
-    "result": "Dev4 tests/native host/rebuild/package checks passed. Dev5 local regressions and actual guarded GPU conversion pass; dev5 CI follows."
+    "commit": "839792bdab45ad03aec6b10b3dd6532a8642ecae",
+    "run": "https://github.com/RealShocky/TouchMusic/actions/runs/46166624623",
+    "result": "Dev5 clean-runner tests/native host/rebuild/packages passed. Dev6 local regressions and native GUI load pass; dev6 CI follows."
   },
   "ui_labels": "Plain punctuation restored; Unicode user names retained; legacy scene mappings, macros and scores migrate and pass GUI regression.",
   "logging": {
@@ -77,5 +77,48 @@
     "physical_audio_tested": false,
     "daw_tested": false,
     "note": "Actual local CUDA model and private reference conversion; HTTP guarded before loading, no reference identity/audio exported."
-  }
+  },
+  "plugin_center_load": {
+    "plugin": "LyraTune",
+    "version": "0.6.7",
+    "binary_sha256": "f64a03ee8d948218f3c3f001c9f67bb86ee753b9c5f877d2fe0e2f5e250b860f",
+    "scan": "Passed smoke test",
+    "active_audio_block_explained": true,
+    "actual_native_loaded_through_plugin_center": true,
+    "rack_slots": 1,
+    "fx_workspace_opened": true,
+    "hardware_audio_tested": false,
+    "daw_tested": false
+  },
+  "native_editor_placement": {
+    "plugin": "LyraTune",
+    "version": "0.6.7",
+    "placement": {
+      "before": [
+        -8,
+        -31,
+        908,
+        608
+      ],
+      "after": [
+        822,
+        376,
+        1738,
+        1015
+      ],
+      "work_area": [
+        0,
+        0,
+        2560,
+        1392
+      ],
+      "title": "TouchMusic | Lyra Tune"
+    },
+    "actual_native_window_positioned": true,
+    "event_close_passed": true,
+    "manual_mouse_drag_tested": false,
+    "hardware_audio_tested": false,
+    "daw_tested": false
+  },
+  "simultaneous_native_editors": "Planned; one native editor per FX rack currently, four loaded effect slots supported"
 }

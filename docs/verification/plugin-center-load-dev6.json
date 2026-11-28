@@ -1,0 +1,12 @@
+{
+  "plugin": "LyraTune",
+  "version": "0.6.7",
+  "binary_sha256": "f64a03ee8d948218f3c3f001c9f67bb86ee753b9c5f877d2fe0e2f5e250b860f",
+  "scan": "Passed smoke test",
+  "active_audio_block_explained": true,
+  "actual_native_loaded_through_plugin_center": true,
+  "rack_slots": 1,
+  "fx_workspace_opened": true,
+  "hardware_audio_tested": false,
+  "daw_tested": false
+}

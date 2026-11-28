@@ -1,0 +1,30 @@
+{
+  "plugin": "LyraTune",
+  "version": "0.6.7",
+  "placement": {
+    "before": [
+      -8,
+      -31,
+      908,
+      608
+    ],
+    "after": [
+      822,
+      376,
+      1738,
+      1015
+    ],
+    "work_area": [
+      0,
+      0,
+      2560,
+      1392
+    ],
+    "title": "TouchMusic | Lyra Tune"
+  },
+  "actual_native_window_positioned": true,
+  "event_close_passed": true,
+  "manual_mouse_drag_tested": false,
+  "hardware_audio_tested": false,
+  "daw_tested": false
+}

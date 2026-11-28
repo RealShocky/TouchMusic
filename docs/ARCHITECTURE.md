@@ -1,6 +1,6 @@
 # TouchMusic architecture
 
-Development snapshot: 0.5.0.dev5. Requirements and delivery status live only in [roadmap.md](../roadmap.md).
+Development snapshot: 0.5.0.dev6. Requirements and delivery status live only in [roadmap.md](../roadmap.md).
 
 ## Runtime boundaries
 
@@ -94,3 +94,7 @@ After acquiring the per-data-directory ownership lock, the primary GUI opens a r
 The managed installer consumes only checksum-pinned reviewed archives, stages selected VST3 bundle files under the app data folder and atomically publishes a version/hash-specific directory. It rejects traversal, symlinks, duplicate destinations, excessive expanded size/file count and 32-bit alternatives. Existing directories are not overwritten; discovery/scans retain the explicit native-load boundary. Cached archives are hash-checked again before reuse or extraction. Offline mode does not attempt a blocked network request.
 
 Offline CLI policy is set before optional model imports and reinforced in SeedSingingBackend. Model-file resolution attempts explicit local-only lookup before any online fallback, and offline cache misses become handled converter errors. Upstream Hugging Face offline adapters may handle metadata checks locally; the real validation guards the online HTTP transport, rather than replacing those offline adapters. AI inference still runs on a desktop-process worker thread; native/CUDA fault isolation remains separate planned work.
+
+Plugin Center tracks the existing FX dialog BackgroundTask while it loads. GUI polling mirrors guard/progress/failure messages and opens the rack after successful completion. Guards never stop audio automatically; binary scan identity is rechecked before delegating native loading. The model stays resident while structural effect changes require a stopped stream.
+
+The native editor close-event proxy performs a one-time owner-thread Win32 placement after the JUCE host window becomes visible. It enumerates only the current worker GUI thread, checks process ownership, identifies the pinned Pedalboard host caption, computes a monitor work-area position, moves without resizing or activation changes and sets a descriptive title. Later timer checks only observe close state; they do not fight user dragging. Geometry is returned with the editor result for logging. The blocking native editor API currently permits one editor per FX rack; a multi-window host remains planned.

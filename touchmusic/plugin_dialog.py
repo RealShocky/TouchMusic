@@ -28,9 +28,13 @@ class PluginDialog(QDialog):
         hint = QLabel('Four audio effects, processed in list order after built-in vocal effects. Stereo effect output '
                       'is preserved at the output. Isolated hosting adds 2048 frames (42.7 ms at 48 kHz). '
                       'Stop audio before loading, removing, or reordering plugins. '
-                      'Install plugins yourself; saved skits never load native plugins automatically.')
+                      'Install/scan in Plugin Center; saved skits require explicit restore. '
+                      'Native editors configure effects with audio stopped. Gestures are optional controls.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
+        self.live_status = QLabel('No effects loaded.')
+        self.live_status.setWordWrap(True)
+        layout.addWidget(self.live_status)
         downloads = QPushButton('Get free effects from their publishers')
         menu = QMenu(downloads)
         for name, url in [('TDR Nova: dynamic EQ', 'https://www.tokyodawn.net/tdr-nova/free/'),
@@ -189,6 +193,9 @@ class PluginDialog(QDialog):
 
     def open_editor(self):
         index = self.effects.currentRow()
+        if self.rack.editor_open or self.rack.editor_pending or (self.editor_task and self.editor_task.is_alive()):
+            self.status.setText('One native editor per FX rack is supported currently. Close it to open another; all loaded effects stay in the rack.')
+            return
         if index < 0 or not self.stopped():
             return
         self.owner.arm.setChecked(False)
@@ -240,6 +247,24 @@ class PluginDialog(QDialog):
         self.status.setText('Gesture Learn ended. Gestures remain disarmed.')
 
     def poll(self):
+        if not self.rack.slots:
+            activity = 'No effects loaded.'
+        elif self.rack.editor_open or self.rack.editor_pending:
+            activity = 'Native editor open: close it and start audio to hear the effects.'
+        elif not (self.owner.engine.stream or self.owner.engine.external):
+            activity = 'Audio stopped. Loaded effects are ready for the next audio start.'
+        elif self.owner.engine.params['dialogue']:
+            activity = 'FX bypassed by Dialogue mode. Turn Dialogue mode off to hear the rack.'
+        elif self.owner.engine.params['monitor'] == 'Dry mic':
+            activity = 'Dry mic monitoring selected. Choose processed vocal monitoring to hear the effects.'
+        elif self.rack.error:
+            activity = 'FX worker unavailable. See the error below.'
+        else:
+            count = sum(not slot['bypass'] for slot in self.rack.slots)
+            activity = f'FX live: {count} active effect(s).' if count else 'All loaded effects are bypassed.'
+        if self.owner.engine.muted:
+            activity += ' Output is muted.'
+        self.live_status.setText(activity)
         if self.task and self.task.done:
             error, retry = self.task.error, self.load_retry
             self.task, self.load_retry = None, None

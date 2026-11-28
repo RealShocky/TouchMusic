@@ -4,6 +4,7 @@ import math
 import queue
 import threading
 import base64
+import logging
 import numpy as np
 from .plugin_process import PluginProcess
 from .plugin_rack import PluginRack
@@ -238,6 +239,7 @@ class IsolatedPluginRack:
         prior = self.settings()['effects']
         try:
             values = self.client.request('editor', timeout=None, index=index)
+            logging.getLogger(__name__).info('native_editor_closed', extra={'details': {'window': values.get('editor_window')}})
             self.slots = values['effects']
             for slot, saved in zip(self.slots, prior):
                 for key in ('state_id', 'state_binary'):

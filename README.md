@@ -1,6 +1,6 @@
 # TouchMusic
 
-> Development checkout: **0.5.0.dev5**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
+> Development checkout: **0.5.0.dev6**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
 
 
 ![Windows](https://img.shields.io/badge/platform-Windows_10%2F11-0078D4)
@@ -393,3 +393,13 @@ Logs are in `data/logs` for a source/setup installation, or `%LOCALAPPDATA%/Touc
 Offline mode now applies to both plugins and the optional singing engine. It configures Hugging Face and Transformers before model imports. Seed-VC checkpoint/config downloads first try the local cache; online setup downloads only after a cache miss. Offline cache misses report the missing model file and setup instructions without an online fallback. The status bar identifies an offline launch. Normal desktop launches retain online setup behavior.
 
 This fixes the dev4 restricted-launch failure where loading the engine attempted a denied Hugging Face HEAD request. Actual CUDA cached loading and one-second private-reference conversion passed with online HTTP transport guarded (zero transport attempts). It is a software/GPU check, not microphone, listening, plugin-editor interaction or DAW certification. [Report](docs/verification/offline-model-dev5.json).
+
+## Loading effects from Plugin Center (0.5.0.dev6)
+
+After a successful scan, stop standalone/DAW audio and close any native plugin editor, then click **Load into FX rack**. The singing engine can remain loaded. Plugin Center now displays the actual reason if loading is blocked, mirrors background load progress/errors, and opens the FX rack automatically on success. Return to Perform and start audio again to hear it; use processed monitoring and turn Dialogue mode off for effects. Failed loads retain the previous rack and keep their explanation visible. Load attempts, blocked reasons and results appear in the local event log.
+
+The prior button could return early while audio was active, putting its explanation in the hidden FX rack page. Regression tests cover audio/editor/busy guards, successful navigation and failed-load feedback. Actual LyraTune 0.6.7 was loaded through Plugin Center using a matching saved scan and reached the FX workspace. This does not claim physical audio or DAW testing.
+
+The FX rack status label distinguishes live processing, stopped audio, an open native editor, Dialogue-mode bypass, dry monitoring and mute. Gestures are optional; all enabled effects in the four-slot rack process in order after audio starts. One native editor per rack is currently supported, with audio stopped while it is open. Close that editor to open another; closing its window keeps the effect loaded.
+
+Native Windows editors now receive a visible work-area position and a TouchMusic/plugin title. The prior host could start with its title bar above the screen (negative Y). Placement happens once from the owning worker GUI thread, preserving later user movement and keeping oversized editors' title bars reachable. Automated real-window positioning/close checks pass; manual mouse dragging remains a user check.

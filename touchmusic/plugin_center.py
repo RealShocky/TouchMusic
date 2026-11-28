@@ -27,6 +27,8 @@ class PluginCenter(QDialog):
         self.cancelled = False
         self.offline = os.environ.get('TOUCHMUSIC_OFFLINE') == '1'
         self.operation = ''
+        self.loading_fx_path = None
+        self.loading_fx_task = None
         layout = QVBoxLayout(self)
         hint = QLabel('Discovery reads paths only. Scan before loading an effect. A failed scan quarantines '
                       'that entry until a successful rescan. Load instruments from the Instruments workspace.')
@@ -86,7 +88,7 @@ class PluginCenter(QDialog):
         return item.data(Qt.UserRole) if item else None
 
     def refresh(self):
-        if self.task or self.cancelled:
+        if self.task or self.loading_fx_path or self.cancelled:
             return
         paths = [*standard_folders(), self.data/'plugins', *self.owner.settings.get('plugin_folders', [])]
         self.run(lambda: ('discovery', discover(paths)), 'Discovering installed VST3 paths...')
@@ -100,7 +102,7 @@ class PluginCenter(QDialog):
             self.refresh()
 
     def run(self, operation, message):
-        if self.task:
+        if self.task or self.loading_fx_path:
             self.status.setText('Wait for the current operation to finish.')
             return
         self.status.setText(message)
@@ -152,7 +154,17 @@ class PluginCenter(QDialog):
 
     def load(self):
         path = self.selected()
-        if not path or not self.owner.plugin_dialog.stopped() or self.task:
+        logger = logging.getLogger(__name__)
+        if not path:
+            self.status.setText('Select an installed effect first, then scan and load it.')
+            return
+        if self.task or self.loading_fx_path:
+            self.status.setText('Wait for the current plugin operation to finish.')
+            return
+        dialog = self.owner.plugin_dialog
+        if not dialog.stopped():
+            self.status.setText(dialog.status.text())
+            logger.info('plugin_fx_load_blocked', extra={'details': {'reason': dialog.status.text()}})
             return
         report = self.reports.get(path, {})
         try:
@@ -162,9 +174,13 @@ class PluginCenter(QDialog):
             valid = False
         if not valid:
             self.status.setText('Scan this binary successfully before loading it from Plugin Center.')
+            logger.info('plugin_fx_load_blocked', extra={'details': {'reason': 'Missing or outdated successful scan'}})
             return
-        self.owner.plugin_dialog.add(path)
-        self.status.setText(self.owner.plugin_dialog.status.text())
+        dialog.add(path)
+        self.status.setText(dialog.status.text())
+        if dialog.task:
+            self.loading_fx_path, self.loading_fx_task = path, dialog.task
+            logger.info('plugin_fx_load_started', extra={'details': {'plugin': Path(path).name}})
 
     def publisher(self):
         item = self.catalog.currentItem()
@@ -205,6 +221,21 @@ class PluginCenter(QDialog):
         self.run(operation, 'Installing reviewed '+name+' VST3 bundles...')
 
     def poll(self):
+        if self.loading_fx_path:
+            dialog = self.owner.plugin_dialog
+            dialog.poll()
+            self.status.setText(dialog.status.text())
+            if dialog.task:
+                self.loading_fx_task = dialog.task
+            elif not dialog.rack.loading:
+                path, task = self.loading_fx_path, self.loading_fx_task
+                self.loading_fx_path = self.loading_fx_task = None
+                loaded = (task is not None and not task.error and
+                          any(slot['path'] == path for slot in dialog.rack.slots))
+                logging.getLogger(__name__).info('plugin_fx_load_finished', extra={'details': {
+                    'plugin': Path(path).name, 'loaded': loaded, 'status': dialog.status.text()}})
+                if loaded:
+                    self.owner.workspaces.open('FX rack')
         if not self.task or self.task.is_alive():
             return
         kind, value = self.result
