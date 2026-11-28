@@ -1,7 +1,7 @@
 {
-  "snapshot": "0.5.0.dev4",
+  "snapshot": "0.5.0.dev5",
   "python_tests": {
-    "passed": 147,
+    "passed": 151,
     "failed": 0,
     "scope": "Automated behavior, injected device failures and offscreen Qt"
   },
@@ -53,9 +53,9 @@
     "result": "Native rebuild passed; focus handoff test failed on working Windows named pipes. Replaced transient socket signaling with persistent bounded marker and added sender-exit regression."
   },
   "last_clean_runner_check": {
-    "commit": "f0a98d8fa58148f2244a6c40cd40475fe47cbf06",
-    "run": "https://github.com/RealShocky/TouchMusic/actions/runs/46155126465",
-    "result": "Previous dev3 clean-runner checks, native rebuild/host and packaging passed. Dev4 local regressions/build pass; dev4 CI follows publication."
+    "commit": "9f46a9f5595a743499fc6ef267061bacbce19085",
+    "run": "https://github.com/RealShocky/TouchMusic/actions/runs/46165354346",
+    "result": "Dev4 tests/native host/rebuild/package checks passed. Dev5 local regressions and actual guarded GPU conversion pass; dev5 CI follows."
   },
   "ui_labels": "Plain punctuation restored; Unicode user names retained; legacy scene mappings, macros and scores migrate and pass GUI regression.",
   "logging": {
@@ -65,5 +65,17 @@
     "local_support_export": "Passed without audio/models/settings",
     "forced_os_termination_traceback": "Not guaranteed; startup marker only"
   },
-  "managed_plugin_installation": "All four reviewed official archives passed local hash-checked extraction/discovery; five VST3 bundles, no native auto-load"
+  "managed_plugin_installation": "All four reviewed official archives passed local hash-checked extraction/discovery; five VST3 bundles, no native auto-load",
+  "offline_model_loading": {
+    "offline_app_flag_only": true,
+    "model_loaded": true,
+    "model_load_seconds": 23.21499489992857,
+    "device": "cuda",
+    "http_transport_attempts": 0,
+    "converted_samples": 48000,
+    "finite_audio": true,
+    "physical_audio_tested": false,
+    "daw_tested": false,
+    "note": "Actual local CUDA model and private reference conversion; HTTP guarded before loading, no reference identity/audio exported."
+  }
 }

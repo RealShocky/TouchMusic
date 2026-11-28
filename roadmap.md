@@ -12,7 +12,7 @@ Updated 2026-11-28. This is the single requirements and delivery tracker. It sup
 
 Priority P0 is stability and compatibility, P1 is production functionality, P2 is expansion. Windows x64 is the supported platform. Python portability does not establish macOS/Linux support.
 
-Current automated checkpoint: **147 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
+Current automated checkpoint: **151 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
 
 The published baseline is **v0.4.0**. **v0.5.0 is in development, not released or production certified.** The ten requested v0.5.0 capabilities below are the release scope. A partial implementation does not satisfy that release gate.
 
@@ -151,3 +151,9 @@ Design: [architecture](docs/ARCHITECTURE.md). Known limitations and remediation:
 - **Verified (automated)**: download cache integrity/offline refusal, safe managed VST3 extraction/discovery, dual-architecture selection, caught download failure retaining the GUI, legacy session regressions, rotating logs/support bundle boundaries and a real child-process unhandled-exception report. Real local archive extraction/discovery passed for all four reviewed plugins (five VST3 bundles). Installation verification is not new native DSP/hardware/DAW certification.
 - **Implemented**: persistent event/exception/Qt/native-worker logs, fatal native trace files, startup unclean-session detection and Tools log viewer/export. Trace availability on OS forced termination is inherently limited. Network access failures from the restricted launcher must not be mislabeled as confirmed application-native crashes.
 - **Planned**: signed/provenance-backed publisher installers, uninstall/update UX and global native-crash cache retention policy. Keep explicit review and do not automatically execute installers.
+
+## 0.5.0.dev5 model-loading correction
+
+- **Verified (automated + actual GPU)**: offline policy reaches optional model libraries before import; cached Seed-VC files require no online probe; offline missing files fail before a network fallback; normal online setup can download after a cache miss. Actual CUDA loading/conversion passed with zero guarded HTTP transport attempts. 151 regressions pass.
+- **Implemented**: offline progress/status labeling and cache-hit/download event logs. Normal desktop startup is online unless explicitly configured otherwise.
+- **Planned**: move the AI runtime into an owned process to contain native/CUDA failures independently of the GUI. This is separate from the already isolated third-party VST3 workers and the fixed network-policy problem.

@@ -29,3 +29,5 @@ Do not resolve these by suppressing error counters, claiming unperformed hardwar
 - Instrument/effect loading is now asynchronous and cancellation-safe. Actual Surge XT 1.3.4 state restore is included in CI; native editor visual interactions remain untested.
 
 Dev4 adds local event/crash/session logging and a reviewed managed ZIP installer. Remaining work includes native-crash-file global retention during long sessions, richer per-download progress/cancellation, uninstall/update transactions and signed publisher installation workflows. Forced launcher termination cannot be caught as a normal Python exception; preserve the pre-operation log and unclean marker and distinguish this from application faults.
+
+Dev5 fixes model offline/import ordering and cache-first checkpoint resolution. Actual guarded CUDA cache loading/conversion passed. The AI runtime still shares the GUI process; a native CUDA/torch failure could end the application, so owned-process AI isolation remains planned. Do not confuse that risk with the observed denied HEAD request or claim it is fixed by Python exception hooks.

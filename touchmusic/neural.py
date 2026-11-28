@@ -6,6 +6,7 @@ generation, so a voice switch cannot play output from the previous voice.
 import importlib.util
 from collections import OrderedDict
 import os
+import logging
 import queue
 import sys
 import threading
@@ -14,15 +15,18 @@ from types import SimpleNamespace
 import numpy as np
 from .library import ROOT, DATA, read_audio
 from .runtime import VENDOR
+from .model_files import configure_offline, model_file
 
 
 class SeedSingingBackend:
     def __init__(self, progress=print):
+        offline = configure_offline()  # HF/Transformers read flags at import time.
         if not (VENDOR / 'inference.py').exists():
             raise RuntimeError('Singing engine needs setup. Run touchmusic --setup-ai or Setup.cmd.')
         progress('Initializing PyTorch')
         import torch
         from huggingface_hub import hf_hub_download
+        from huggingface_hub.errors import LocalEntryNotFoundError
         vendor = VENDOR
         sys.path.insert(0, str(vendor))
         spec = importlib.util.spec_from_file_location('touchmusic_seed', vendor / 'inference.py')
@@ -33,10 +37,11 @@ class SeedSingingBackend:
         os.environ['HF_HUB_CACHE'] = str(cache)
 
         def download(repo_id, model_filename='pytorch_model.bin', config_filename=None):
-            progress(f'Checking or downloading {repo_id} model files')
-            model = hf_hub_download(repo_id, model_filename, cache_dir=str(cache))
+            progress(f'Checking cached {repo_id} model files' if offline else
+                     f'Checking or downloading {repo_id} model files')
+            model = model_file(repo_id, model_filename, cache, hf_hub_download, LocalEntryNotFoundError)
             if config_filename:
-                return model, hf_hub_download(repo_id, config_filename, cache_dir=str(cache))
+                return model, model_file(repo_id, config_filename, cache, hf_hub_download, LocalEntryNotFoundError)
             return model
 
         module.load_custom_model_from_hf = download
@@ -172,7 +177,9 @@ class StreamingConverter:
 
     def _run(self):
         try:
+            logging.getLogger(__name__).info('singing_model_load_started')
             backend = self.factory()
+            logging.getLogger(__name__).info('singing_model_loaded', extra={'details': {'device': str(getattr(backend, 'device', 'Unknown'))}})
             self.status = 'Select a reference voice'
             previous = None
             previous_end_frame = None
@@ -191,6 +198,7 @@ class StreamingConverter:
                     continue
                 reference = self.reference
                 if reference:
+                    became_ready = False
                     if backend.reference_path != reference:
                         self.status = 'Preparing reference voice'
                         backend.set_reference(reference)
@@ -198,6 +206,9 @@ class StreamingConverter:
                         if self.reference == reference and not self.ready:
                             self.status = 'Singing model ready'
                             self.ready = True
+                            became_ready = True
+                    if became_ready:
+                        logging.getLogger(__name__).info('singing_reference_ready')
                 try:
                     generation, reference, window, quality, hop, source_start = self.requests.get(timeout=.1)
                 except queue.Empty:
@@ -230,11 +241,10 @@ class StreamingConverter:
                     self.dropped += 1
                 self.status = 'Singing model ready' if self.inference_ms < hop / 48 else 'Conversion slower than live audio'
         except Exception as exc:
-            import traceback
             self.error = str(exc)
             self.status = 'Singing engine error: ' + str(exc)
             self.ready = False
-            traceback.print_exc()
+            logging.getLogger(__name__).exception('singing_engine_failed')
 
     def submit_audition(self, audio, variants):
         from .audition import AuditionJob

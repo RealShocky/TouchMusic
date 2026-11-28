@@ -1,6 +1,6 @@
 # TouchMusic
 
-> Development checkout: **0.5.0.dev4**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
+> Development checkout: **0.5.0.dev5**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
 
 
 ![Windows](https://img.shields.io/badge/platform-Windows_10%2F11-0078D4)
@@ -387,3 +387,9 @@ Reviewed Windows archives currently cover TDR Nova 2.2.3, SnapTune 2.4.0, LyraTu
 Logs are in `data/logs` for a source/setup installation, or `%LOCALAPPDATA%/TouchMusic/logs` for a wheel install. `TOUCHMUSIC_DATA_DIR` overrides the data folder. The main log rotates at 2 MiB with three backups. Support ZIPs include bounded log tails and runtime counters, not settings, voice audio or models; nothing is uploaded automatically. The old `data/touchmusic.log` is retained as legacy history.
 
 `touchmusic --offline` disables network downloads/publisher opening for that launch while allowing verified cached archives and installation. This is useful in restricted launch environments. A normal desktop shortcut retains online download behavior. A network-policy termination of the launcher can be outside Python exception handling; this is distinct from an ordinary caught HTTP or permission error.
+
+## Cached voice-model loading (0.5.0.dev5)
+
+Offline mode now applies to both plugins and the optional singing engine. It configures Hugging Face and Transformers before model imports. Seed-VC checkpoint/config downloads first try the local cache; online setup downloads only after a cache miss. Offline cache misses report the missing model file and setup instructions without an online fallback. The status bar identifies an offline launch. Normal desktop launches retain online setup behavior.
+
+This fixes the dev4 restricted-launch failure where loading the engine attempted a denied Hugging Face HEAD request. Actual CUDA cached loading and one-second private-reference conversion passed with online HTTP transport guarded (zero transport attempts). It is a software/GPU check, not microphone, listening, plugin-editor interaction or DAW certification. [Report](docs/verification/offline-model-dev5.json).

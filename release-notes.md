@@ -1,3 +1,14 @@
+# TouchMusic 0.5.0.dev5 (unreleased)
+
+- Fixed offline launch policy applying only to plugins while the singing engine still attempted Hugging Face connection checks. Both Hugging Face and Transformers now receive offline settings before model imports.
+- Seed-VC checkpoint/config loading tries cached files first. Missing offline files give a recoverable setup error; online setup retains download fallback after a cache miss.
+- Status bar identifies offline launches; model progress distinguishes cached checks from online downloads. Cache hits/download starts appear in the event log.
+- 151 regressions pass. Actual CUDA loading plus private-reference conversion passed with guarded online HTTP transport and zero transport attempts. No hardware audio, editor interaction or FL Studio test is claimed.
+
+Normal desktop launches remain online. Development packaging and all prior features are retained; stable public downloads remain v0.4.0.
+
+---
+
 # TouchMusic 0.5.0.dev4 (unreleased)
 
 - Plugin Center now distinguishes Download, Install, Scan and Load. Reviewed archives install VST3 bundles into a managed app folder, then refresh discovery. No external installer is executed and native plugins are not automatically loaded.

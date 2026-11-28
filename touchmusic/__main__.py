@@ -10,7 +10,7 @@ def main():
     parser.add_argument('--load-engine', action='store_true', help='load the singing engine when the window opens')
     parser.add_argument('--setup-ai', action='store_true', help='install the optional singing engine and pinned upstream source')
     parser.add_argument('--cpu', action='store_true', help='use CPU wheels for --setup-ai')
-    parser.add_argument('--offline', action='store_true', help='use verified cached plugin archives without network downloads')
+    parser.add_argument('--offline', action='store_true', help='use cached plugins and singing models without network downloads')
     args = parser.parse_args()
     if args.setup_ai:
         from .setup_runtime import setup_ai
@@ -20,6 +20,8 @@ def main():
     import os
     if args.offline:
         os.environ['TOUCHMUSIC_OFFLINE'] = '1'
+    from .model_files import configure_offline
+    configure_offline()
     from PySide6.QtWidgets import QApplication
     from PySide6.QtCore import QTimer
     app = QApplication(sys.argv)
@@ -39,6 +41,8 @@ def main():
         window = MainWindow()
         instance.set_window(window)
         window.show()
+        if args.offline:
+            window.statusBar().showMessage('Offline launch: using cached plugins and singing models. Your normal desktop shortcut supports online setup.')
         if logs.previous_unclean:
             window.notice.setText('The previous session ended unexpectedly. Open Tools > Logs and crash reports for details.')
         logs.logger.info('window_initialized', extra={'details': {'offline': args.offline}})

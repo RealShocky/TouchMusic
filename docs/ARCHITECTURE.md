@@ -1,6 +1,6 @@
 # TouchMusic architecture
 
-Development snapshot: 0.5.0.dev4. Requirements and delivery status live only in [roadmap.md](../roadmap.md).
+Development snapshot: 0.5.0.dev5. Requirements and delivery status live only in [roadmap.md](../roadmap.md).
 
 ## Runtime boundaries
 
@@ -92,3 +92,5 @@ Instrument initialization, opaque restore, editor close and stream reset prepare
 After acquiring the per-data-directory ownership lock, the primary GUI opens a rotating UTF-8 JSON-lines logger and an atomic session marker. Python/thread/unraisable exceptions and Qt messages enter that logger; faulthandler keeps a separate native trace descriptor. Normal event-loop exit marks the session clean. Hard process/launcher termination may skip all hooks; the next start reports the surviving unclean marker without guessing a cause. Logging avoids audio callback IO and does not serialize audio, model weights, native state or request parameters. Worker stderr drains into a bounded tail and failures report PID/exit/action; worker fatal traces stay outside RPC framing.
 
 The managed installer consumes only checksum-pinned reviewed archives, stages selected VST3 bundle files under the app data folder and atomically publishes a version/hash-specific directory. It rejects traversal, symlinks, duplicate destinations, excessive expanded size/file count and 32-bit alternatives. Existing directories are not overwritten; discovery/scans retain the explicit native-load boundary. Cached archives are hash-checked again before reuse or extraction. Offline mode does not attempt a blocked network request.
+
+Offline CLI policy is set before optional model imports and reinforced in SeedSingingBackend. Model-file resolution attempts explicit local-only lookup before any online fallback, and offline cache misses become handled converter errors. Upstream Hugging Face offline adapters may handle metadata checks locally; the real validation guards the online HTTP transport, rather than replacing those offline adapters. AI inference still runs on a desktop-process worker thread; native/CUDA fault isolation remains separate planned work.

@@ -1,0 +1,12 @@
+{
+  "offline_app_flag_only": true,
+  "model_loaded": true,
+  "model_load_seconds": 23.21499489992857,
+  "device": "cuda",
+  "http_transport_attempts": 0,
+  "converted_samples": 48000,
+  "finite_audio": true,
+  "physical_audio_tested": false,
+  "daw_tested": false,
+  "note": "Actual local CUDA model and private reference conversion; HTTP guarded before loading, no reference identity/audio exported."
+}
