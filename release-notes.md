@@ -1,3 +1,13 @@
+# TouchMusic 0.5.0.dev7 (unreleased)
+
+- Added 8, 15 and 25-second duration presets to the import player, plus custom 1-25-second selection, preview and draggable waveform edges. Long selections expand the visible waveform. Near the song end, presets shift the start to fit; short recordings are never padded.
+- Singing reference preparation now reads and conditions on up to 25 seconds instead of silently truncating at eight. Model reads are bounded before decoding/resampling. Existing short references, saved settings and voice IDs remain compatible. Reimport original audio to extend an eight-second profile.
+- AI character conversion and Dialogue preferences are unchanged. Dialogue bypasses the vocal effects while conversion remains active; it can be useful for singing without added processing.
+- 169 Python regressions pass. Actual CUDA renders consume all three reference lengths; two-second renders took 0.390-0.632 s (8-second reference), 0.632-0.676 s (15 seconds) and 0.798-0.856 s (25 seconds) in a short model-only probe.
+- Longer references use additional compute; improvement in voice similarity requires listening tests. No hardware or DAW validation is claimed.
+
+---
+
 # TouchMusic 0.5.0.dev6 (unreleased)
 
 - Fixed Windows native editor title bars initially appearing above the screen. Placement now runs once in the owning GUI thread, with a TouchMusic/plugin title and monitor work-area bounds. Real LyraTune positioning/close checks pass; manual mouse dragging remains pending.

@@ -9,6 +9,7 @@ from scipy.signal import resample_poly
 from math import gcd
 
 from .runtime import ROOT, DATA
+from .reference_limits import MAX_REFERENCE_SECONDS
 
 
 def save_json(path, value):
@@ -19,8 +20,11 @@ def save_json(path, value):
     os.replace(temporary, path)
 
 
-def read_audio(path, rate=48000):
-    audio, original_rate = sf.read(str(path), dtype='float32', always_2d=True)
+def read_audio(path, rate=48000, *, max_seconds=None):
+    with sf.SoundFile(str(path)) as stream:
+        original_rate = stream.samplerate
+        frames = -1 if max_seconds is None else round(original_rate * max_seconds)
+        audio = stream.read(frames, dtype='float32', always_2d=True)
     audio = audio.mean(axis=1)
     if not len(audio) or not np.isfinite(audio).all():
         raise ValueError('This audio file is empty or contains invalid samples.')
@@ -43,9 +47,9 @@ class VoiceLibrary:
         else:
             start = float(start_seconds or 0)
             duration = float(duration_seconds) if duration_seconds is not None else 8.
-            if not np.isfinite([start, duration]).all() or start < 0 or not 1-1e-6 <= duration <= 8+1e-6:
-                raise ValueError('Select between 1 and 8 seconds within the audio file.')
-            duration = min(8., max(1., duration))
+            if not np.isfinite([start, duration]).all() or start < 0 or not 1-1e-6 <= duration <= MAX_REFERENCE_SECONDS+1e-6:
+                raise ValueError('Select between 1 and 25 seconds within the audio file.')
+            duration = min(float(MAX_REFERENCE_SECONDS), max(1., duration))
             with sf.SoundFile(str(source)) as stream:
                 begin = round(start * stream.samplerate)
                 count = round(duration * stream.samplerate)

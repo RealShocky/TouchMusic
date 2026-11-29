@@ -1,6 +1,6 @@
 # TouchMusic
 
-> Development checkout: **0.5.0.dev6**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
+> Development checkout: **0.5.0.dev7**, not a finished v0.5.0 release. Published stable downloads remain v0.4.0. The [authoritative roadmap](roadmap.md) tracks every requested feature, dependency and verification gate.
 
 
 ![Windows](https://img.shields.io/badge/platform-Windows_10%2F11-0078D4)
@@ -103,12 +103,14 @@ Music tools also contains vocal range, vibrato preservation, harmony mode, and f
 ## Character voices
 
 1. Click **Import audio** and choose WAV, MP3, FLAC, or OGG. The reference picker opens with a player and waveform.
-2. Listen with **Play song**, seek with the full-track slider, and click **Use playhead as start** when you find a section. Drag the green selection or either edge to choose 1–8 seconds. Zoom and the waveform scrollbar let you work through longer songs. **Play selection** auditions the highlighted section, and **Loop selection** repeats it.
+2. Listen with **Play song**, seek with the full-track slider, and click **Use playhead as start** when you find a section. Drag the green selection or either edge to choose 1-25 seconds. Zoom and the waveform scrollbar let you work through longer songs. **Play selection** auditions the highlighted section, and **Loop selection** repeats it.
 3. Enter a voice name and click **Use this section**. TouchMusic saves the selected audio and selects the new reference in the voice list.
 4. Click **Load singing engine** and wait until it reports ready.
 5. Enable **Use AI character conversion**, start audio, and speak or sing.
 
-The engine uses up to eight seconds. The picker saves exactly the chosen section as the reference, so it can come from anywhere in a whole song. Earlier imports still use their first eight seconds. Use clear solo vocals with minimal instruments. The picker extracts the selected section as supplied. WAV preserves the source best, and MP3 is supported.
+The engine uses the selected reference, up to **25 seconds**. In the import player choose **8 seconds**, **15 seconds**, or **25 seconds**, then preview and click **Use this section**. Custom lengths from 1 to 25 seconds and draggable edges also work. Eight seconds remains the default. Short recordings use only their available audio. Existing eight-second profiles stay eight seconds; reimport the original recording to choose a longer section. Earlier whole-file profiles now condition on their first 25 seconds. Longer references can increase GPU time and memory and do not guarantee better similarity. Use clear solo vocals with minimal instruments. WAV and MP3 are supported. This is reference conditioning, not model training.
+
+**AI character conversion + Dialogue mode** keeps conversion on while bypassing the vocal FX chain. These controls are preserved; keep both on if you prefer that singing sound. Dialogue mode also bypasses external vocal plugins.
 
 Preview output and volume can be chosen inside the picker. It plays through its own player and works while the main audio engine is stopped. Use headphones while auditioning if the main microphone is active.
 

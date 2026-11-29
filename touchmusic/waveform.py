@@ -1,5 +1,6 @@
 """Draggable reference selection on a zoomable waveform."""
 import numpy as np
+from .reference_limits import DEFAULT_REFERENCE_SECONDS, MAX_REFERENCE_SECONDS
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
@@ -31,10 +32,10 @@ class Waveform(QWidget):
         self.duration, self.peaks = duration, peaks
         self.view_start = 0.
         self.view_seconds = min(duration, 20.)
-        self.set_selection(0., min(8., duration))
+        self.set_selection(0., min(float(DEFAULT_REFERENCE_SECONDS), duration))
 
     def set_selection(self, start, end):
-        maximum = min(8., self.duration)
+        maximum = min(float(MAX_REFERENCE_SECONDS), self.duration)
         length = min(maximum, max(1., end - start))
         self.start = max(0., min(start, self.duration - length))
         self.end = self.start + length
@@ -52,6 +53,7 @@ class Waveform(QWidget):
         self.viewChanged.emit()
 
     def show_selection(self):
+        self.view_seconds = min(self.duration, max(self.view_seconds, self.end - self.start))
         if self.start < self.view_start or self.end > self.view_start + self.view_seconds:
             self.scroll_to((self.start + self.end - self.view_seconds) * .5)
             self.viewChanged.emit()
@@ -124,9 +126,9 @@ class Waveform(QWidget):
             if self.dragging == 'move':
                 self.set_selection(start + time - self.drag_origin[0], end + time - self.drag_origin[0])
             elif self.dragging == 'start':
-                self.set_selection(max(end - 8., min(end - 1., time)), end)
+                self.set_selection(max(end - MAX_REFERENCE_SECONDS, min(end - 1., time)), end)
             else:
-                self.set_selection(start, min(self.duration, start + 8., max(start + 1., time)))
+                self.set_selection(start, min(self.duration, start + MAX_REFERENCE_SECONDS, max(start + 1., time)))
         else:
             near = min(abs(x-self.x_at(self.start)), abs(x-self.x_at(self.end))) <= 10
             inside = self.start <= self.time_at(x) <= self.end

@@ -1,0 +1,16 @@
+{
+  "version": "0.5.0.dev7",
+  "python_regression_tests": 169,
+  "python_regression_seconds": 17.06,
+  "package_metadata": "wheel and sdist passed twine check",
+  "installed_gui_startup": "offscreen entry point, structured logging and clean shutdown passed",
+  "package_source_parity": true,
+  "setup_archive_allowlist": true,
+  "real_model_report": "reference-lengths-dev7.json",
+  "native_sources_changed": false,
+  "native_tests_rerun_locally": false,
+  "physical_audio_tested": false,
+  "webcam_tested": false,
+  "daw_tested": false,
+  "listening_quality_tested": false
+}

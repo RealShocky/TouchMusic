@@ -53,3 +53,15 @@ See the [exact compatibility matrix](PLUGIN_COMPATIBILITY.md) for per-plugin rat
 ## Remaining release verification
 
 Actual microphone/headphones, webcam gestures, listening quality, hardware disconnect/reconnect, combined-load soak, full delay compensation, signed/clean-machine distribution and DAW-version-specific wet-AI routing remain unverified. Pluginval is planned. Never substitute a unit-test count, SDK result, GPU run or synthetic endurance result for these checks.
+
+## 0.5.0.dev7 reference length probe
+
+Actual cached singing model, CUDA, RTX 5060, four diffusion steps, same two-second input and matching 8/15/25-second prefixes of one private source. Two conversions per length, sequential process, not a hardware/live/dropout/listening test. [Raw report](verification/reference-lengths-dev7.json).
+
+| Reference | Conversion times | Peak allocated GPU memory | Prompt mel frames |
+| --- | --- | --- | --- |
+| 8 seconds | 0.632 / 0.390 s | 2,058,039,808 bytes | 689 |
+| 15 seconds | 0.632 / 0.676 s | 2,105,259,520 bytes | 1291 |
+| 25 seconds | 0.798 / 0.856 s | 2,187,901,952 bytes | 2153 |
+
+The increasing prompt frame counts confirm longer references reached the real model. First preparation includes cold initialization (15.8 s); later preparations are warm, so these preparation times are not comparable. Process peak memory was 3,603,308,544 bytes and is a cumulative high-water mark, not per-length residency. Full eight-profile cache memory, GPU utilization, physical audio latency/dropouts and sustained combined load were not measured. Listening quality is not inferred from timing.

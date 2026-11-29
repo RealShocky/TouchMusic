@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 from .library import ROOT, DATA, read_audio
 from .runtime import VENDOR
+from .reference_limits import MAX_REFERENCE_SECONDS
 from .model_files import configure_offline, model_file
 
 
@@ -66,7 +67,7 @@ class SeedSingingBackend:
         import torchaudio
         torch = self.torch
         with torch.inference_mode():
-            wav = read_audio(path, self.rate)[:self.rate * 8]
+            wav = read_audio(path, self.rate, max_seconds=MAX_REFERENCE_SECONDS)
             waveform = torch.from_numpy(wav).to(self.device)[None]
             low = torchaudio.functional.resample(waveform, self.rate, 16000)
             semantic = self.semantic(low)

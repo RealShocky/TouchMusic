@@ -12,7 +12,7 @@ Updated 2026-11-28. This is the single requirements and delivery tracker. It sup
 
 Priority P0 is stability and compatibility, P1 is production functionality, P2 is expansion. Windows x64 is the supported platform. Python portability does not establish macOS/Linux support.
 
-Current automated checkpoint: **165 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Evidence](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
+Current automated checkpoint: **169 Python tests**, **94 native SDK checks across two bridges**, actual native host/control transport, package metadata and installed GUI/worker startup passed. [Current increment](docs/verification/reference-increment-dev7.json); [native baseline](docs/verification/development-checks.json). These are software checks, not microphone/camera/DAW validation.
 
 The published baseline is **v0.4.0**. **v0.5.0 is in development, not released or production certified.** The ten requested v0.5.0 capabilities below are the release scope. A partial implementation does not satisfy that release gate.
 
@@ -166,3 +166,10 @@ Design: [architecture](docs/ARCHITECTURE.md). Known limitations and remediation:
 - **Verified (automated)**: native LyraTune editor initial placement moved its off-screen caption into the monitor work area and event-close returned successfully. Manual mouse dragging remains pending; see the exact report.
 - **Implemented**: rack activity label explains live/stopped/editor/Dialogue/dry-monitor/bypass/mute states. Four loaded effects remain independent of editor visibility and gesture binding.
 - **Planned: independent native editor windows.** The current host allows one editor per rack. Extend the owned host with consistent state/lifecycle and multi-window open/close/recovery tests before claiming simultaneous editors; this does not limit the loaded effect chain to one slot.
+
+## Reference duration increment (0.5.0.dev7)
+
+| Requirement | Status | Evidence and remaining work |
+| --- | --- | --- |
+| Select 8/15/25-second references, custom 1-25 seconds, matching model conditioning | Verified | 169 automated Python regressions pass, including exact selected audio length/resampling, near-end presets, short-source clamping and picker imports. Existing eight-second assets and user settings are retained. This is software verification only. |
+| Longer-reference performance and similarity assessment | In Progress | Actual CUDA model renders at all three lengths pass with increasing prompt frames; metrics in docs/verification/reference-lengths-dev7.json. Reproducible model-only benchmark in tools/benchmark_references.py. Hardware audio dropout/round-trip, sustained combined load and subjective singing similarity require separate tests. |

@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollBar, QSlider, QVBoxLayout)
 from .waveform import Waveform, time_label
 from .reference_quality import analyze_reference
+from .reference_limits import REFERENCE_PRESETS, MAX_REFERENCE_SECONDS
 
 
 class WaveformLoader(QThread):
@@ -54,7 +55,8 @@ class ReferencePicker(QDialog):
         title.setWordWrap(True)
         title.setStyleSheet('font-size: 20px; font-weight: 600;')
         layout.addWidget(title)
-        hint = QLabel('Listen to the track, then choose 1–8 seconds of clear solo vocals for the character voice.')
+        hint = QLabel('Listen to the track, then choose 1-25 seconds of clear solo vocals for the character voice.')
+        hint.setText(hint.text() + ' Longer references use more GPU time and memory; better quality is not guaranteed.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self.waveform = Waveform()
@@ -90,13 +92,20 @@ class ReferencePicker(QDialog):
         selection = QHBoxLayout()
         self.start = self.time_spin('Selection start in seconds')
         self.length = self.time_spin('Selection length in seconds')
-        self.length.setRange(1, 8)
+        self.length.setRange(1, MAX_REFERENCE_SECONDS)
         self.start.valueChanged.connect(self.update_selection)
         self.length.valueChanged.connect(self.update_selection)
         selection.addWidget(QLabel('Start'))
         selection.addWidget(self.start)
         selection.addWidget(QLabel('Length'))
         selection.addWidget(self.length)
+        self.duration_preset = QComboBox()
+        self.duration_preset.setAccessibleName('Reference duration preset')
+        self.duration_preset.setPlaceholderText('Custom length')
+        for seconds in REFERENCE_PRESETS:
+            self.duration_preset.addItem(f'{seconds} seconds', seconds)
+        self.duration_preset.activated.connect(self.apply_duration_preset)
+        selection.addWidget(self.duration_preset)
         self.section_label = QLabel()
         selection.addWidget(self.section_label, 1)
         layout.addLayout(selection)
@@ -177,7 +186,7 @@ class ReferencePicker(QDialog):
             return
         self.ready = True
         self.start.setRange(0, max(0, duration - 1))
-        self.length.setMaximum(min(8, duration))
+        self.length.setMaximum(min(MAX_REFERENCE_SECONDS, duration))
         self.waveform.set_audio(duration, peaks)
         self.timeline.setRange(0, int(duration * 1000))
         self.duration_label.setText(time_label(duration))
@@ -210,11 +219,22 @@ class ReferencePicker(QDialog):
         if self.quality is None or not self.quality.candidates:
             return
         self.candidate_index = (self.candidate_index + 1) % len(self.quality.candidates)
-        start, end = self.quality.candidates[self.candidate_index]
-        self.waveform.set_selection(start, end)
+        start, _ = self.quality.candidates[self.candidate_index]
+        length = self.length.value()
+        start = min(start, max(0., self.waveform.duration - length))
+        self.waveform.set_selection(start, start + length)
         self.waveform.show_selection()
         self.suggestion_label.setText(f'Suggestion {self.candidate_index + 1} of {len(self.quality.candidates)}. '
                                      'Preview this section before using it.')
+
+    def apply_duration_preset(self, index):
+        if not self.ready:
+            return
+        length = min(self.duration_preset.itemData(index), self.waveform.duration)
+        start = min(self.waveform.start, self.waveform.duration - length)
+        self.waveform.set_selection(start, start + length)
+        self.waveform.show_selection()
+        self.update_scroll()
 
     def update_scroll(self):
         self.scroll.blockSignals(True)
@@ -250,7 +270,7 @@ class ReferencePicker(QDialog):
     def use_playhead(self):
         if self.ready:
             start = min(self.waveform.position, self.waveform.duration - 1)
-            length = min(8, self.waveform.duration - start)
+            length = min(self.length.value(), self.waveform.duration - start)
             self.waveform.set_selection(start, start + length)
             self.waveform.show_selection()
 

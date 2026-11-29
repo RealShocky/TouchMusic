@@ -27,7 +27,7 @@ def test_segment_is_bounded_and_duplicate_selection_is_reused(tmp_path):
     same = library.import_file(source, start_seconds=3, duration_seconds=8)
     assert voice['id'] == same['id']
     assert len(library.voices) == 1
-    for start, duration in [(-1, 8), (0, 9), (11.5, 1), (0, .5), (float('nan'), 2)]:
+    for start, duration in [(-1, 8), (0, 26), (11.5, 1), (0, .5), (float('nan'), 2)]:
         with pytest.raises(ValueError):
             library.import_file(source, start_seconds=start, duration_seconds=duration)
 
@@ -123,3 +123,51 @@ def test_waveform_drag_handles_and_zoom():
     wave.set_selection(119.5, 120.5)
     assert wave.start == 119 and wave.end == 120
     wave.close()
+
+
+@pytest.mark.parametrize('seconds', [8, 15, 25])
+def test_long_reference_import_and_bounded_engine_read(tmp_path, seconds):
+    from touchmusic.library import read_audio
+    source = tmp_path / 'long.wav'
+    rate = 44100
+    audio = .2 * np.sin(np.arange(rate * 35) * .03)
+    sf.write(source, audio, rate)
+    library = VoiceLibrary(tmp_path / 'voices')
+    voice = library.import_file(source, start_seconds=5, duration_seconds=seconds)
+    assert voice['seconds'] == seconds
+    assert sf.info(library.path(voice)).frames == seconds * 24000
+    actual = read_audio(library.path(voice), 22050, max_seconds=25)
+    assert len(actual) == seconds * 22050
+    assert len(read_audio(source, 22050, max_seconds=25)) == 25 * 22050
+
+
+def test_picker_duration_presets_near_end_and_short_source(tmp_path):
+    import os
+    os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+    from PySide6.QtWidgets import QApplication
+    from touchmusic.reference_picker import ReferencePicker
+    app = QApplication.instance() or QApplication([])
+    source = tmp_path / 'long.wav'
+    sf.write(source, np.full(24000 * 30, .2), 24000)
+    dialog = ReferencePicker(source)
+    dialog.loader.wait()
+    app.processEvents()
+    try:
+        assert dialog.ready
+        assert [dialog.duration_preset.itemData(i) for i in range(3)] == [8, 15, 25]
+        for index, seconds in enumerate((8, 15, 25)):
+            dialog.waveform.set_selection(28, 30)
+            dialog.apply_duration_preset(index)
+            assert dialog.length.value() == seconds
+            assert dialog.waveform.end == 30
+            assert dialog.waveform.start == 30 - seconds
+            assert dialog.waveform.view_seconds >= seconds
+            dialog.use_playhead()
+            assert dialog.length.value() == seconds
+        dialog.loaded(6, np.zeros((100, 2)))
+        dialog.apply_duration_preset(2)
+        assert dialog.length.value() == 6
+        assert dialog.waveform.end == 6
+    finally:
+        dialog.reject()
+        app.processEvents()

@@ -1,0 +1,54 @@
+{
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "results": [
+    {
+      "reference_seconds": 8,
+      "prepare_seconds": 15.823018499999307,
+      "conversion_seconds": [
+        0.6323108999058604,
+        0.38998029998037964
+      ],
+      "source_seconds": 2.0,
+      "reference_mel_frames": 689,
+      "conversion_cpu_seconds": 2.21875,
+      "process_peak_memory_bytes": 3603308544,
+      "gpu_peak_allocated_bytes": 2058039808,
+      "gpu_peak_reserved_bytes": 2204106752
+    },
+    {
+      "reference_seconds": 15,
+      "prepare_seconds": 0.36586859996896237,
+      "conversion_seconds": [
+        0.6321942999493331,
+        0.6762847000500187
+      ],
+      "source_seconds": 2.0,
+      "reference_mel_frames": 1291,
+      "conversion_cpu_seconds": 2.3125,
+      "process_peak_memory_bytes": 3603308544,
+      "gpu_peak_allocated_bytes": 2105259520,
+      "gpu_peak_reserved_bytes": 2279604224
+    },
+    {
+      "reference_seconds": 25,
+      "prepare_seconds": 0.5078005000250414,
+      "conversion_seconds": [
+        0.7979373999405652,
+        0.8559616999700665
+      ],
+      "source_seconds": 2.0,
+      "reference_mel_frames": 2153,
+      "conversion_cpu_seconds": 2.453125,
+      "process_peak_memory_bytes": 3603308544,
+      "gpu_peak_allocated_bytes": 2187901952,
+      "gpu_peak_reserved_bytes": 2317352960
+    }
+  ],
+  "steps": 4,
+  "real_model_tested": true,
+  "hardware_audio_tested": false,
+  "daw_tested": false,
+  "listening_tested": false,
+  "scope": "Sequential model-only render, two conversions per length, not a sustained live dropout benchmark."
+}
